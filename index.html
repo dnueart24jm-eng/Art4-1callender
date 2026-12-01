@@ -129,6 +129,31 @@ h2{font-size:19px;margin-bottom:10px}
 .links a{font-size:13px;padding:4px 10px}
 }
 @media(max-width:340px){.subs{grid-template-columns:minmax(0,1fr)}.calhead b{font-size:19px}}
+
+.more.m{display:none}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.4);display:flex;align-items:flex-end}
+.sheet-card{background:var(--bg);width:100%;max-height:75vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px max(16px,5vw) calc(24px + env(safe-area-inset-bottom,0px));animation:up .2s ease-out}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.sheet-head h2{margin:0}
+@keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.sheet-card{animation:none}}
+@media(max-width:600px){
+.p-day{display:none}
+.day{min-height:76px;align-items:stretch;padding:3px 2px;gap:2px}
+.day .n{align-self:center;margin-bottom:1px}
+.dots{display:none!important}
+.chip{display:block!important;font-size:11px;line-height:1.35;padding:1px 3px;border-radius:3px;font-weight:700;letter-spacing:-.03em}
+.chip:nth-child(n+4){display:none!important}
+.more{display:none!important}
+.more.m{display:block!important;font-size:11px;text-align:center;color:var(--mute)}
+}
+
+.cs{display:none}
+@media(max-width:600px){
+.ct{display:none}
+.cs{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-align:center}
+.chip{white-space:normal!important;text-overflow:clip!important}
+}
 </style>
 </head>
 <body>
@@ -179,6 +204,7 @@ h2{font-size:19px;margin-bottom:10px}
   <p class="foot" style="margin-top:24px" id="status"></p>
 </div></div>
 
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="sheet-card"><div class="sheet-head"><h2 id="sheetTitle"></h2><button id="sheetClose" aria-label="닫기">✕</button></div><div id="sheetList"></div></div></div>
 <script>
 {
 /* ===== 설정: 구글 시트 ID (시트 주소의 /d/ 와 /edit 사이 글자) ===== */
@@ -248,13 +274,16 @@ function cal(){
     const list=ev.filter(e=>e.date===k);
     const cls=["day",x.getMonth()!=view.getMonth()?"out":"",k===todayKey?"today":"",k===sel?"sel":"",x.getDay()==0?"sun":x.getDay()==6?"sat":""].join(" ");
     h+=`<button class="${cls}" data-k="${k}" aria-label="${fmt(k)} 일정 ${list.length}개"><span class="n">${x.getDate()}</span>`
-      +list.slice(0,3).map(e=>`<span class="chip ${e.type==="공지"?"notice":""}" style="background:${esc(col(e.subject))}">${esc(e.title)}</span>`).join("")
-      +(list.length>3?`<span class="more">+${list.length-3}개</span>`:"")
+      +list.slice(0,3).map(e=>`<span class="chip ${e.type==="공지"?"notice":""}" style="background:${esc(col(e.subject))}"><span class="ct">${esc(e.title)}</span><span class="cs">${esc(e.subject||e.title)}</span></span>`).join("")
+      +(list.length>3?`<span class="more">+${list.length-3}개</span>`:"")+(list.length>2?`<span class="more m">+${list.length-2}</span>`:"")
       +`<span class="dots">${list.map(e=>`<i style="background:${e.type==="공지"?"var(--mute)":esc(col(e.subject))}"></i>`).join("")}</span></button>`;
   }
   $("grid").innerHTML=h;
 }
-$("grid").onclick=e=>{const b=e.target.closest(".day");if(!b)return;sel=b.dataset.k;const[y,m]=sel.split("-").map(Number);if(m-1!=view.getMonth())view=new Date(y,m-1,1);render();if(innerWidth<960)$("selTitle").scrollIntoView({behavior:"smooth",block:"start"})};
+$("grid").onclick=e=>{const b=e.target.closest(".day");if(!b)return;sel=b.dataset.k;const[y,m]=sel.split("-").map(Number);if(m-1!=view.getMonth())view=new Date(y,m-1,1);render();if(matchMedia("(max-width:600px)").matches)openSheet()};
+function openSheet(){$("sheetTitle").textContent=$("selTitle").textContent;$("sheetList").innerHTML=$("selList").innerHTML;$("sheet").hidden=false;document.body.style.overflow="hidden";$("sheetClose").focus()}
+function closeSheet(){$("sheet").hidden=true;document.body.style.overflow=""}
+$("sheetClose").onclick=closeSheet;$("sheet").onclick=e=>{if(e.target.id==="sheet")closeSheet()};document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 
 function evHtml(e){
   const c=e.type==="공지"?"var(--mute)":col(e.subject);
