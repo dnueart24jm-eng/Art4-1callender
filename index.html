@@ -1,5 +1,11 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
 <title>미술과 4-1 캘린더</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -83,7 +89,49 @@ button:focus-visible,a:focus-visible{outline:2px solid #2347d9;outline-offset:2p
 .new{color:#e5432b}
 .pager{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
 .pager button:disabled{opacity:.35;cursor:default}
+
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{padding-bottom:env(safe-area-inset-bottom,0px)}
+button,.day{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media(max-width:959px){
+.main{display:flex;flex-direction:column;gap:18px}
+.side{display:contents}
+.p-up{order:1}.p-cal{order:2}.p-day{order:3}.p-no{order:4}
+}
+@media(max-width:600px){
+.band{padding-block:18px}
+.top{margin-bottom:14px}
+h1{font-size:28px}
+.sub{font-size:14px}
+.paint{display:none}
+.panel{padding:14px;border-radius:12px}
+h2{font-size:19px;margin-bottom:10px}
+.filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px);padding-bottom:2px}
+.filters::-webkit-scrollbar{display:none}
+.filters button{flex:0 0 auto;white-space:nowrap}
+.dow{font-size:12px;padding:4px 0}
+.day{min-height:54px;padding:4px 2px;gap:4px}
+.n{font-size:14px;width:26px;height:26px}
+.dots i{width:8px;height:8px}
+.up li{gap:10px}
+.dd{min-width:48px;font-size:14px;padding:5px 6px}
+.up strong{font-size:15px}
+.ev strong{font-size:16px}
+.subs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{border-radius:12px}
+.card header{padding:10px 12px}
+.card header b{font-size:16px;line-height:1.3}
+.card header span{font-size:12px}
+.card .body{padding:10px 12px;gap:8px}
+.card .body .empty{display:none}
+.card .body:not(:has(*:not(.empty))){display:none}
+.links a{font-size:13px;padding:4px 10px}
+}
+@media(max-width:340px){.subs{grid-template-columns:minmax(0,1fr)}.calhead b{font-size:19px}}
 </style>
+</head>
+<body>
 
 <div class="band"><div class="wrap">
   <div class="top">
@@ -95,7 +143,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #2347d9;outline-offset:2p
   </div>
 
   <div class="main">
-    <section aria-label="월간 캘린더">
+    <section class="p-cal" aria-label="월간 캘린더">
       <div class="calhead">
         <b id="month"></b>
         <button id="prev" aria-label="이전 달">‹</button>
@@ -107,16 +155,16 @@ button:focus-visible,a:focus-visible{outline:2px solid #2347d9;outline-offset:2p
     </section>
 
     <aside class="side">
-      <div class="panel">
+      <div class="panel p-day">
         <h2 id="selTitle">선택한 날</h2>
         <div id="selList"></div>
       </div>
-      <div class="panel">
+      <div class="panel p-up">
         <h2>다가오는 마감·시험</h2>
         <ul class="up" id="upcoming"></ul>
         <div class="pager" id="upPager"></div>
       </div>
-      <div class="panel">
+      <div class="panel p-no">
         <h2>과대 공지</h2>
         <ul class="notices" id="notices"></ul>
         <div class="pager" id="noPager"></div>
@@ -276,3 +324,5 @@ load().then(()=>{
 });
 }
 </script>
+</body>
+</html>
