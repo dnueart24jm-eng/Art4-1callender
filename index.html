@@ -112,7 +112,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #2347d9;outline-offset:2p
         <div id="selList"></div>
       </div>
       <div class="panel">
-        <h2>다가오는 마감</h2>
+        <h2>다가오는 마감·시험</h2>
         <ul class="up" id="upcoming"></ul>
         <div class="pager" id="upPager"></div>
       </div>
@@ -210,7 +210,7 @@ $("grid").onclick=e=>{const b=e.target.closest(".day");if(!b)return;sel=b.datase
 
 function evHtml(e){
   const c=e.type==="공지"?"var(--mute)":col(e.subject);
-  return `<div class="ev" style="border-color:${esc(c)}"><small>${esc(e.subject||"전체")} · ${esc(e.type)}</small><strong>${esc(e.title)}</strong>${e.desc?`<p>${esc(e.desc)}</p>`:""}${e.type==="과제마감"?`<dl class="how"><dt>기한</dt><dd>${fmt(e.date)} ${esc(e.time||"")}</dd><dt>어디에</dt><dd>${esc(e.where||"-")}</dd><dt>어떻게</dt><dd>${esc(e.how||"-")}</dd></dl>`:""}</div>`;
+  return `<div class="ev" style="border-color:${esc(c)}"><small>${esc(e.subject||"전체")} · ${esc(e.type)}</small><strong>${esc(e.title)}</strong>${e.desc?`<p>${esc(e.desc)}</p>`:""}${e.type==="과제마감"?`<dl class="how"><dt>기한</dt><dd>${fmt(e.date)} ${esc(e.time||"")}</dd><dt>어디에</dt><dd>${esc(e.where||"-")}</dd>${e.how?`<dt>어떻게</dt><dd>${esc(e.how)}</dd>`:""}</dl>`:e.type==="시험"?`<dl class="how"><dt>시간</dt><dd>${fmt(e.date)} ${esc(e.time||"")}</dd><dt>장소</dt><dd>${esc(e.where||"-")}</dd>${e.how?`<dt>준비물</dt><dd>${esc(e.how)}</dd>`:""}</dl>`:""}</div>`;
 }
 function day(){
   $("selTitle").textContent=fmt(sel)+(sel===todayKey?" · 오늘":"");
@@ -227,20 +227,20 @@ function pager(id,key,total,redraw){
 }
 function upcoming(){
   const t0=new Date(Y,M,T.getDate());
-  const all=visible().filter(e=>e.type==="과제마감"&&e.date>=todayKey).sort((a,b)=>a.date<b.date?-1:1);
+  const all=visible().filter(e=>(e.type==="과제마감"||e.type==="시험")&&e.date>=todayKey).sort((a,b)=>a.date<b.date?-1:1);
   pager("upPager","up",all.length,upcoming);
   const list=all.slice(page.up*PER,page.up*PER+PER);
   $("upcoming").innerHTML=list.length?list.map(e=>{const[y,m,dd]=e.date.split("-").map(Number);const n=Math.round((new Date(y,m-1,dd)-t0)/864e5);
-    return `<li><span class="dd" style="background:${esc(col(e.subject))}">${n==0?"D-day":"D-"+n}</span><div><strong>${esc(e.title)}</strong><small>${esc(e.subject)} · ${fmt(e.date)} ${esc(e.time||"")}${e.where?" · "+esc(e.where):""}</small></div></li>`}).join(""):`<li class="empty">남은 마감이 없어요.</li>`;
+    return `<li><span class="dd" style="background:${esc(col(e.subject))}">${n==0?"D-day":"D-"+n}</span><div><strong>${esc(e.title)}</strong><small>${e.type==="시험"?"시험 · ":""}${esc(e.subject)} · ${fmt(e.date)} ${esc(e.time||"")}${e.where?" · "+esc(e.where):""}</small></div></li>`}).join(""):`<li class="empty">남은 마감이 없어요.</li>`;
 }
 function notices(){
   const all=NOTICES.slice().sort((a,b)=>a.date<b.date?1:-1);
   pager("noPager","no",all.length,notices);
-  $("notices").innerHTML=all.slice(page.no*PER,page.no*PER+PER).map(n=>`<li><small style="color:var(--mute);font-size:13px">${fmt(n.date)}${n.date===todayKey?' · <b class="new">새 공지</b>':""}</small><div>${esc(n.text)}</div></li>`).join("");
+  $("notices").innerHTML=all.slice(page.no*PER,page.no*PER+PER).map(n=>`<li><small style="color:var(--mute);font-size:13px">${fmt(n.date)}${n.date===todayKey?' · <b class="new">새 공지</b>':""}</small><div>${esc(n.text)}</div></li>`).join("")||`<li class="empty">아직 공지가 없어요.</li>`;
 }
 function subs(){
   $("subs").innerHTML=SUBJECTS.map(s=>`<article class="card"><header style="background:${esc(s.color)}"><b>${esc(s.name)}</b><span>${esc(s.prof)}</span></header><div class="body">
-    <div><div class="lbl">링크</div><div class="links">${s.links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}</div></div>
+    ${s.links.length?`<div><div class="lbl">링크</div><div class="links">${s.links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}</div></div>`:`<p class="empty" style="font-size:14px">등록된 링크가 없어요.</p>`}
     ${s.teams.length?`<div><div class="lbl">팀 배치</div><table class="teams">${s.teams.map(t=>`<tr><td>${esc(t[0])}</td><td>${esc(t[1])}${t[2]?` <a class="photo" href="${esc(t[2])}" target="_blank" rel="noopener">사진</a>`:""}</td></tr>`).join("")}</table></div>`:""}
   </div></article>`).join("");
 }
