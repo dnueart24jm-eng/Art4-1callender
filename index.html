@@ -210,7 +210,7 @@ $("grid").onclick=e=>{const b=e.target.closest(".day");if(!b)return;sel=b.datase
 
 function evHtml(e){
   const c=e.type==="공지"?"var(--mute)":col(e.subject);
-  return `<div class="ev" style="border-color:${esc(c)}"><small>${esc(e.subject||"전체")} · ${esc(e.type)}</small><strong>${esc(e.title)}</strong>${e.desc?`<p>${esc(e.desc)}</p>`:""}${e.type==="과제마감"?`<dl class="how"><dt>기한</dt><dd>${fmt(e.date)} ${esc(e.time||"")}</dd><dt>어디에</dt><dd>${esc(e.where||"-")}</dd><dt>어떻게</dt><dd>${esc(e.how||"-")}</dd></dl>`:""}${e.link?`<div class="links"><a href="${esc(e.link)}" target="_blank" rel="noopener">제출 링크 열기</a></div>`:""}</div>`;
+  return `<div class="ev" style="border-color:${esc(c)}"><small>${esc(e.subject||"전체")} · ${esc(e.type)}</small><strong>${esc(e.title)}</strong>${e.desc?`<p>${esc(e.desc)}</p>`:""}${e.type==="과제마감"?`<dl class="how"><dt>기한</dt><dd>${fmt(e.date)} ${esc(e.time||"")}</dd><dt>어디에</dt><dd>${esc(e.where||"-")}</dd><dt>어떻게</dt><dd>${esc(e.how||"-")}</dd></dl>`:""}</div>`;
 }
 function day(){
   $("selTitle").textContent=fmt(sel)+(sel===todayKey?" · 오늘":"");
@@ -261,7 +261,7 @@ async function load(){
     SUBJECTS=su.filter(r=>r["과목"]).map((r,i)=>({name:r["과목"],prof:r["교수님"]||"",color:/^#[0-9a-f]{6}$/i.test(r["색깔"])?r["색깔"]:(PALETTE[r["색깔"]]||AUTO[i%AUTO.length]),
       links:[1,2,3].map(n=>({label:r[`링크${n} 이름`]||"링크",url:r[`링크${n} 주소`]})).filter(l=>/^https?:/.test(l.url||"")),
       teams:te.filter(t=>t["과목"]===r["과목"]).map(t=>[t["팀 이름"],t["멤버"],/^https?:/.test(t["팀 배치 사진 링크"]||"")?t["팀 배치 사진 링크"]:""])}));
-    EVENTS=ev.map(r=>({date:nd(r["날짜"]),time:r["시간"],subject:r["과목"],type:r["종류"]||"기타",title:r["제목"],desc:r["설명"],where:r["어디에"],how:r["어떻게"],link:/^https?:/.test(r["링크"]||"")?r["링크"]:""})).filter(e=>e.date&&e.title);
+    EVENTS=ev.map(r=>({date:nd(r["날짜"]),time:r["시간"],subject:r["과목"],type:r["종류"]||"기타",title:r["제목"],desc:r["설명"],where:r["어디에"],how:r["어떻게"]})).filter(e=>e.date&&e.title);
     NOTICES=no.map(r=>({date:nd(r["날짜"]),text:r["내용"]})).filter(n=>n.date&&n.text);
     $("status").textContent="";
   }catch(e){$("status").textContent="시트를 불러오지 못해서 예시 데이터를 보여주고 있어요. 시트 공유 설정을 확인해주세요."}
