@@ -1,0 +1,275 @@
+<title>미술과 4-1 캘린더</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a class's shared planner
+   IDEA a studio wall calendar: each subject is a paint colour, every entry is a dab of that paint
+   PICTURE the month grid itself, large, with paint-coloured chips per day
+   COLOUR white paper, ink black, five paint colours (cobalt, vermilion, ochre, viridian, magenta)
+   TYPE Gothic A1 800 display + Gothic A1 text
+   LAYOUT laptop: calendar left 2/3, right column upcoming + selected day; phone: title, upcoming strip, calendar, day detail, subjects */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--ink:light-dark(#16161a,#ececef);--mute:light-dark(#6b6b74,#9a9aa3);--line:light-dark(#e4e4e8,#2a2a30);--soft:light-dark(#f4f4f6,#1b1b20);--today:light-dark(#16161a,#ececef);--todayInk:light-dark(#fff,#121214)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Gothic A1",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(30px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0}
+h2{font-weight:800;font-size:22px;letter-spacing:-.01em;margin:0 0 12px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:20px}
+.sub{color:var(--mute);margin:6px 0 0;font-size:15px}
+.paint{display:flex;gap:6px}
+.paint i{width:22px;height:22px;border-radius:50% 46% 52% 44%;display:block}
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@media(min-width:960px){.main{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+.calhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.calhead b{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-right:auto;white-space:nowrap}
+button{font:inherit;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:10px;min-height:40px;min-width:40px;padding:0 12px;cursor:pointer}
+button:hover{border-color:var(--mute)}
+button:focus-visible,a:focus-visible{outline:2px solid #2347d9;outline-offset:2px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.filters button{min-height:34px;font-size:14px;display:flex;align-items:center;gap:6px;border-radius:99px}
+.filters button[aria-pressed=false]{opacity:.45}
+.filters i{width:10px;height:10px;border-radius:50%}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.dow{font-size:13px;color:var(--mute);text-align:center;padding:6px 0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-weight:700}
+.dow.sun,.day.sun .n{color:#e5432b}.dow.sat,.day.sat .n{color:#2347d9}
+.day{min-height:104px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px;cursor:pointer;background:var(--bg);text-align:left;display:flex;flex-direction:column;gap:3px;border-radius:0;border-top:0;border-left:0;min-width:0}
+.day:hover{background:var(--soft)}
+.day.out{opacity:.35}
+.day.sel{background:var(--soft);box-shadow:inset 0 0 0 2px var(--ink)}
+.n{font-size:13px;font-weight:700;width:24px;height:24px;display:grid;place-items:center;border-radius:50%}
+.day.today .n{background:var(--today);color:var(--todayInk)!important}
+.chip{font-size:12px;line-height:1.3;padding:2px 5px;border-radius:5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.chip.notice{background:transparent!important;color:var(--ink);border:1px dashed var(--mute)}
+.more{font-size:12px;color:var(--mute)}
+.dots{display:none;gap:3px;flex-wrap:wrap}
+.dots i{width:7px;height:7px;border-radius:50%}
+@media(max-width:600px){.day{min-height:58px;align-items:center}.chip,.more{display:none}.dots{display:flex;justify-content:center}.calhead b{font-size:22px}}
+.side{display:flex;flex-direction:column;gap:24px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:16px}
+.up{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.up li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+.dd{font-weight:800;font-size:15px;white-space:nowrap;min-width:52px;text-align:center;padding:6px 8px;border-radius:8px;color:#fff}
+.up small,.ev small{color:var(--mute);font-size:13px;display:block}
+.up strong{display:block;font-size:15px;line-height:1.35}
+.ev{border-left:5px solid;padding:4px 0 4px 12px;margin-bottom:14px}
+.ev:last-child{margin-bottom:0}
+.ev strong{font-size:17px;display:block;line-height:1.35}
+.ev p{margin:4px 0 6px;font-size:15px}
+.links{display:flex;flex-wrap:wrap;gap:6px}
+.links a{font-size:14px;font-weight:700;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:5px 12px;background:var(--soft)}
+.links a:hover{border-color:var(--ink)}
+.empty{color:var(--mute);margin:0}
+.notices{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.notices li{border-bottom:1px solid var(--line);padding-bottom:10px}
+.notices li:last-child{border:0;padding:0}
+.subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card header{padding:14px 16px;color:#fff}
+.card header b{font-size:19px;font-weight:800;display:block}
+.card header span{font-size:13px;opacity:.9}
+.card .body{padding:14px 16px;display:flex;flex-direction:column;gap:12px;flex:1}
+.teams{width:100%;border-collapse:collapse;font-size:14px}
+.teams td{padding:5px 0;border-top:1px solid var(--line);vertical-align:top}
+.teams td:first-child{font-weight:700;white-space:nowrap;padding-right:10px;width:1%}
+.lbl{font-size:13px;color:var(--mute);font-weight:700;margin-bottom:4px}
+.foot{color:var(--mute);font-size:13px}
+.photo{font-size:13px;font-weight:700;color:var(--ink);margin-left:4px}
+.how{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:8px 0;font-size:14px}
+.how dt{color:var(--mute);font-weight:700;white-space:nowrap}
+.how dd{margin:0}
+.new{color:#e5432b}
+.pager{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.pager button:disabled{opacity:.35;cursor:default}
+</style>
+
+<div class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>미술과 4-1 캘린더</h1>
+      <p class="sub">과제 마감, 팀플, 공지를 한 곳에서. 날짜를 누르면 자세한 내용과 링크가 보여요.</p>
+    </div>
+    <div class="paint" id="paint" aria-hidden="true"></div>
+  </div>
+
+  <div class="main">
+    <section aria-label="월간 캘린더">
+      <div class="calhead">
+        <b id="month"></b>
+        <button id="prev" aria-label="이전 달">‹</button>
+        <button id="todayBtn">오늘</button>
+        <button id="next" aria-label="다음 달">›</button>
+      </div>
+      <div class="filters" id="filters"></div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <aside class="side">
+      <div class="panel">
+        <h2 id="selTitle">선택한 날</h2>
+        <div id="selList"></div>
+      </div>
+      <div class="panel">
+        <h2>다가오는 마감</h2>
+        <ul class="up" id="upcoming"></ul>
+        <div class="pager" id="upPager"></div>
+      </div>
+      <div class="panel">
+        <h2>과대 공지</h2>
+        <ul class="notices" id="notices"></ul>
+        <div class="pager" id="noPager"></div>
+      </div>
+    </aside>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <h2 style="font-size:26px">과목 바로가기</h2>
+  <div class="subs" id="subs"></div>
+  <p class="foot" style="margin-top:24px" id="status"></p>
+</div></div>
+
+<script>
+{
+/* ===== 설정: 구글 시트 ID (시트 주소의 /d/ 와 /edit 사이 글자) ===== */
+const SHEET_ID="1yqV2_JEV-cJvhQfBOOF-NKPTqBkyLNuwaUpGOaJFT9c";
+/* ===== 예시 데이터 (시트를 못 불러올 때만 보여요) ===== */
+let SUBJECTS=[
+  {name:"드로잉",prof:"김OO 교수님",color:"#2347d9",links:[{label:"패들렛 제출",url:"https://padlet.com"},{label:"강의자료",url:"https://drive.google.com"}],teams:[["1조","민지, 서연, 하준"],["2조","정민, 도윤, 지우"],["3조","수아, 예준, 유나"]]},
+  {name:"현대미술론",prof:"박OO 교수님",color:"#e5432b",links:[{label:"강의자료",url:"https://drive.google.com"},{label:"읽기자료",url:"https://drive.google.com"}],teams:[]},
+  {name:"조소",prof:"이OO 교수님",color:"#c98a00",links:[{label:"패들렛 제출",url:"https://padlet.com"}],teams:[["A팀","정민, 수아, 하준, 지우"],["B팀","민지, 서연, 예준, 유나, 도윤"]]},
+  {name:"디지털 페인팅",prof:"최OO 교수님",color:"#138a6a",links:[{label:"패들렛 제출",url:"https://padlet.com"},{label:"강의자료",url:"https://drive.google.com"}],teams:[]},
+  {name:"졸업작품 기획",prof:"정OO 교수님",color:"#c2338c",links:[{label:"패들렛 제출",url:"https://padlet.com"},{label:"졸전 일정표",url:"https://drive.google.com"}],teams:[["전시팀","정민, 민지, 예준"],["도록팀","서연, 지우, 유나"],["홍보팀","하준, 수아, 도윤"]]}
+];
+const T=new Date();const Y=T.getFullYear(),M=T.getMonth();
+const d=(off)=>{const x=new Date(Y,M,T.getDate()+off);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+let EVENTS=[
+  {date:d(-6),subject:"드로잉",type:"수업",title:"야외 스케치 수업",desc:"정문 앞 집합, 화판 지참."},
+  {date:d(-13),subject:"드로잉",type:"과제마감",title:"정물 소묘 3장",time:"23:59",where:"드로잉 패들렛",how:"사진 찍어서 업로드, 파일명 학번_이름",desc:"4절 켄트지, 연필.",link:"https://padlet.com"},
+  {date:d(-9),subject:"디지털 페인팅",type:"과제마감",title:"레퍼런스 무드보드",time:"수업 전",where:"이메일",how:"PDF 1개로 교수님 메일에 첨부",desc:"이미지 20장 이상."},
+  {date:d(-2),subject:"현대미술론",type:"과제마감",title:"전시 리뷰 1차",time:"23:59",where:"현대미술론 패들렛",how:"한글·워드 파일 업로드",desc:"A4 2장, 최근 본 전시 1개.",link:"https://padlet.com"},
+  {date:d(0),subject:"조소",type:"팀플",title:"A팀 재료 구매",desc:"석고 2포, 철사. 영수증 사진 단톡에 올리기."},
+  {date:d(2),subject:"드로잉",type:"과제마감",title:"인체 크로키 10장",time:"23:59",where:"드로잉 패들렛",how:"스캔해서 한 게시물에 10장 모두, 파일명 학번_이름",desc:"30초·1분·5분 크로키 섞어서.",link:"https://padlet.com"},
+  {date:d(2),subject:"디지털 페인팅",type:"수업",title:"태블릿 지참",desc:"프로크리에이트 브러시 미리 설치."},
+  {date:d(4),subject:"졸업작품 기획",type:"과제마감",title:"작품 기획서 초안",time:"18:00",where:"졸작 패들렛",how:"PDF 업로드 + 출력본 1부 수업 때 제출",desc:"주제, 재료, 크기, 예상 예산 포함. 1장 이내.",link:"https://padlet.com"},
+  {date:d(5),subject:"",type:"공지",title:"학과 MT 회비 마감",desc:"과대 계좌로 3만 원."},
+  {date:d(7),subject:"조소",type:"팀플",title:"팀별 중간 발표",desc:"팀당 7분, 진행 사진 5장 이상."},
+  {date:d(9),subject:"현대미술론",type:"과제마감",title:"전시 리뷰 2차",time:"23:59",where:"현대미술론 패들렛",how:"1차 게시물에 댓글로 수정본 첨부",desc:"1차 피드백 반영해서 수정본 제출.",link:"https://padlet.com"},
+  {date:d(11),subject:"디지털 페인팅",type:"과제마감",title:"캐릭터 시트 완성본",time:"23:59",where:"디지털 페인팅 패들렛",how:"PNG, 3000px 이상",desc:"앞·옆·뒤 3면 포함.",link:"https://padlet.com"},
+  {date:d(14),subject:"졸업작품 기획",type:"팀플",title:"전시팀 장소 답사",desc:"오후 2시, 학생회관 갤러리."},
+  {date:d(18),subject:"드로잉",type:"과제마감",title:"기말 포트폴리오",time:"수업 시작 전",where:"실기실 3층 과사무실",how:"출력 포트폴리오 직접 제출 + PDF 패들렛 업로드",desc:"한 학기 작업 정리.",link:"https://padlet.com"},
+  {date:d(21),subject:"",type:"공지",title:"종강",desc:"수고했어요!"}
+];
+let NOTICES=[
+  {date:d(0),text:"조소 A팀 재료비는 1인 8천 원씩, 오늘까지 정민에게."},
+  {date:d(-1),text:"드로잉 크로키 과제 파일명은 학번_이름으로 통일해달라고 하셨어요."},
+  {date:d(-3),text:"다음 주 현대미술론 휴강 없음. 정상 수업입니다."},
+  {date:d(-5),text:"졸작 기획서 양식 패들렛 상단에 올라왔어요. 꼭 그 양식으로!"},
+  {date:d(-8),text:"MT 장소 확정: 가평. 회비는 다음 주까지."},
+  {date:d(-12),text:"실기실 사물함 정리 이번 주 금요일까지. 안 하면 버려진대요."},
+  {date:d(-15),text:"디지털 페인팅 무드보드는 패들렛 말고 메일로 제출이에요."}
+];
+
+/* ===== 화면 ===== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const col=n=>(SUBJECTS.find(s=>s.name===n)||{}).color||"#6b6b74";
+const key=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
+const todayKey=key(T);
+const fmt=k=>{const[y,m,dd]=k.split("-").map(Number);const w="일월화수목금토"[new Date(y,m-1,dd).getDay()];return m+"월 "+dd+"일 ("+w+")"};
+let view=new Date(Y,M,1),sel=todayKey;
+let on=new Set();
+const visible=()=>EVENTS.filter(e=>on.has(e.subject)||!SUBJECTS.some(s=>s.name===e.subject));
+
+
+function filters(){
+  $("filters").innerHTML=SUBJECTS.map(s=>`<button aria-pressed="${on.has(s.name)}" data-s="${esc(s.name)}"><i style="background:${esc(s.color)}"></i>${esc(s.name)}</button>`).join("")
+   +`<button aria-pressed="${on.has("")}" data-s=""><i style="border:1px dashed var(--mute)"></i>공지</button>`;
+}
+$("filters").onclick=e=>{const b=e.target.closest("button");if(!b)return;const s=b.dataset.s;on.has(s)?on.delete(s):on.add(s);render()};
+
+function cal(){
+  $("month").textContent=view.getFullYear()+"년 "+(view.getMonth()+1)+"월";
+  const start=new Date(view.getFullYear(),view.getMonth(),1-view.getDay());
+  const ev=visible();let h="일월화수목금토".split("").map((w,i)=>`<div class="dow ${i==0?"sun":i==6?"sat":""}">${w}</div>`).join("");
+  for(let i=0;i<42;i++){
+    const x=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),k=key(x);
+    if(i==35&&x.getMonth()!=view.getMonth())break;
+    const list=ev.filter(e=>e.date===k);
+    const cls=["day",x.getMonth()!=view.getMonth()?"out":"",k===todayKey?"today":"",k===sel?"sel":"",x.getDay()==0?"sun":x.getDay()==6?"sat":""].join(" ");
+    h+=`<button class="${cls}" data-k="${k}" aria-label="${fmt(k)} 일정 ${list.length}개"><span class="n">${x.getDate()}</span>`
+      +list.slice(0,3).map(e=>`<span class="chip ${e.type==="공지"?"notice":""}" style="background:${esc(col(e.subject))}">${esc(e.title)}</span>`).join("")
+      +(list.length>3?`<span class="more">+${list.length-3}개</span>`:"")
+      +`<span class="dots">${list.map(e=>`<i style="background:${e.type==="공지"?"var(--mute)":esc(col(e.subject))}"></i>`).join("")}</span></button>`;
+  }
+  $("grid").innerHTML=h;
+}
+$("grid").onclick=e=>{const b=e.target.closest(".day");if(!b)return;sel=b.dataset.k;const[y,m]=sel.split("-").map(Number);if(m-1!=view.getMonth())view=new Date(y,m-1,1);render();if(innerWidth<960)$("selTitle").scrollIntoView({behavior:"smooth",block:"start"})};
+
+function evHtml(e){
+  const c=e.type==="공지"?"var(--mute)":col(e.subject);
+  return `<div class="ev" style="border-color:${esc(c)}"><small>${esc(e.subject||"전체")} · ${esc(e.type)}</small><strong>${esc(e.title)}</strong>${e.desc?`<p>${esc(e.desc)}</p>`:""}${e.type==="과제마감"?`<dl class="how"><dt>기한</dt><dd>${fmt(e.date)} ${esc(e.time||"")}</dd><dt>어디에</dt><dd>${esc(e.where||"-")}</dd><dt>어떻게</dt><dd>${esc(e.how||"-")}</dd></dl>`:""}</div>`;
+}
+function day(){
+  $("selTitle").textContent=fmt(sel)+(sel===todayKey?" · 오늘":"");
+  const list=visible().filter(e=>e.date===sel);
+  $("selList").innerHTML=list.length?list.map(evHtml).join(""):`<p class="empty">이 날은 일정이 없어요.</p>`;
+}
+/* 페이지 넘기기 */
+const PER=4;const page={up:0,no:0};
+function pager(id,key,total,redraw){
+  const n=Math.max(1,Math.ceil(total/PER));if(page[key]>=n)page[key]=n-1;
+  const el=$(id);el.hidden=n<=1;
+  el.innerHTML=`<button aria-label="이전" ${page[key]==0?"disabled":""}>‹</button><span>${page[key]+1} / ${n}</span><button aria-label="다음" ${page[key]>=n-1?"disabled":""}>›</button>`;
+  const[b1,b2]=el.querySelectorAll("button");b1.onclick=()=>{page[key]--;redraw()};b2.onclick=()=>{page[key]++;redraw()};
+}
+function upcoming(){
+  const t0=new Date(Y,M,T.getDate());
+  const all=visible().filter(e=>e.type==="과제마감"&&e.date>=todayKey).sort((a,b)=>a.date<b.date?-1:1);
+  pager("upPager","up",all.length,upcoming);
+  const list=all.slice(page.up*PER,page.up*PER+PER);
+  $("upcoming").innerHTML=list.length?list.map(e=>{const[y,m,dd]=e.date.split("-").map(Number);const n=Math.round((new Date(y,m-1,dd)-t0)/864e5);
+    return `<li><span class="dd" style="background:${esc(col(e.subject))}">${n==0?"D-day":"D-"+n}</span><div><strong>${esc(e.title)}</strong><small>${esc(e.subject)} · ${fmt(e.date)} ${esc(e.time||"")}${e.where?" · "+esc(e.where):""}</small></div></li>`}).join(""):`<li class="empty">남은 마감이 없어요.</li>`;
+}
+function notices(){
+  const all=NOTICES.slice().sort((a,b)=>a.date<b.date?1:-1);
+  pager("noPager","no",all.length,notices);
+  $("notices").innerHTML=all.slice(page.no*PER,page.no*PER+PER).map(n=>`<li><small style="color:var(--mute);font-size:13px">${fmt(n.date)}${n.date===todayKey?' · <b class="new">새 공지</b>':""}</small><div>${esc(n.text)}</div></li>`).join("");
+}
+function subs(){
+  $("subs").innerHTML=SUBJECTS.map(s=>`<article class="card"><header style="background:${esc(s.color)}"><b>${esc(s.name)}</b><span>${esc(s.prof)}</span></header><div class="body">
+    <div><div class="lbl">링크</div><div class="links">${s.links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}</div></div>
+    ${s.teams.length?`<div><div class="lbl">팀 배치</div><table class="teams">${s.teams.map(t=>`<tr><td>${esc(t[0])}</td><td>${esc(t[1])}${t[2]?` <a class="photo" href="${esc(t[2])}" target="_blank" rel="noopener">사진</a>`:""}</td></tr>`).join("")}</table></div>`:""}
+  </div></article>`).join("");
+}
+function render(){filters();cal();day();upcoming()}
+$("prev").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);cal()};
+$("next").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);cal()};
+$("todayBtn").onclick=()=>{view=new Date(Y,M,1);sel=todayKey;render()};
+/* ===== 구글 시트 불러오기 ===== */
+const PALETTE={"파랑":"#2347d9","빨강":"#e5432b","노랑":"#c98a00","초록":"#138a6a","분홍":"#c2338c","보라":"#7a3fd1","주황":"#e8711a","하늘":"#1b8fd1","갈색":"#8a5a2b","회색":"#6b6b74"};
+const AUTO=Object.values(PALETTE);
+function csv(t){const rows=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==","){r.push(f);f=""}else if(c=="\n"){r.push(f);rows.push(r);r=[];f=""}else if(c!="\r")f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows}
+async function tab(name){const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(name)}`);if(!r.ok)throw Error(name);const rows=csv(await r.text());const h=rows.shift()||[];return rows.filter(x=>x.some(v=>v.trim())).map(x=>Object.fromEntries(h.map((k,i)=>[k.trim(),(x[i]||"").trim()])))}
+function nd(v){let m=String(v).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);if(m)return m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0");m=String(v).match(/(\d{1,2})\D+(\d{1,2})/);return m?Y+"-"+m[1].padStart(2,"0")+"-"+m[2].padStart(2,"0"):""}
+async function load(){
+  if(!SHEET_ID){$("status").textContent="지금은 예시 데이터예요.";return}
+  try{
+    const[ev,no,su,te]=await Promise.all(["일정","공지","과목","팀"].map(tab));
+    SUBJECTS=su.filter(r=>r["과목"]).map((r,i)=>({name:r["과목"],prof:r["교수님"]||"",color:/^#[0-9a-f]{6}$/i.test(r["색깔"])?r["색깔"]:(PALETTE[r["색깔"]]||AUTO[i%AUTO.length]),
+      links:[1,2,3].map(n=>({label:r[`링크${n} 이름`]||"링크",url:r[`링크${n} 주소`]})).filter(l=>/^https?:/.test(l.url||"")),
+      teams:te.filter(t=>t["과목"]===r["과목"]).map(t=>[t["팀 이름"],t["멤버"],/^https?:/.test(t["팀 배치 사진 링크"]||"")?t["팀 배치 사진 링크"]:""])}));
+    EVENTS=ev.map(r=>({date:nd(r["날짜"]),time:r["시간"],subject:r["과목"],type:r["종류"]||"기타",title:r["제목"],desc:r["설명"],where:r["어디에"],how:r["어떻게"]})).filter(e=>e.date&&e.title);
+    NOTICES=no.map(r=>({date:nd(r["날짜"]),text:r["내용"]})).filter(n=>n.date&&n.text);
+    $("status").textContent="";
+  }catch(e){$("status").textContent="시트를 불러오지 못해서 예시 데이터를 보여주고 있어요. 시트 공유 설정을 확인해주세요."}
+}
+load().then(()=>{
+  on=new Set(SUBJECTS.map(s=>s.name).concat([""]));
+  $("paint").innerHTML=SUBJECTS.map(s=>`<i style="background:${esc(s.color)}"></i>`).join("");
+  render();notices();subs();
+});
+}
+</script>
