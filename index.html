@@ -210,7 +210,7 @@ $("grid").onclick=e=>{const b=e.target.closest(".day");if(!b)return;sel=b.datase
 
 function evHtml(e){
   const c=e.type==="공지"?"var(--mute)":col(e.subject);
-  return `<div class="ev" style="border-color:${esc(c)}"><small>${esc(e.subject||"전체")} · ${esc(e.type)}</small><strong>${esc(e.title)}</strong>${e.desc?`<p>${esc(e.desc)}</p>`:""}${e.type==="과제마감"?`<dl class="how"><dt>기한</dt><dd>${fmt(e.date)} ${esc(e.time||"")}</dd><dt>어디에</dt><dd>${esc(e.where||"-")}</dd>${e.how?`<dt>어떻게</dt><dd>${esc(e.how)}</dd>`:""}</dl>`:e.type==="시험"?`<dl class="how"><dt>시간</dt><dd>${fmt(e.date)} ${esc(e.time||"")}</dd><dt>장소</dt><dd>${esc(e.where||"-")}</dd>${e.how?`<dt>준비물</dt><dd>${esc(e.how)}</dd>`:""}</dl>`:""}</div>`;
+  return `<div class="ev" style="border-color:${esc(c)}"><small>${esc(e.subject||"전체")} · ${esc(e.type)}</small><strong>${esc(e.title)}</strong>${e.desc?`<p>${esc(e.desc)}</p>`:""}${e.type==="과제마감"?`<dl class="how"><dt>기한</dt><dd>${fmt(e.date)} ${esc(e.time||"")}</dd><dt>어디에</dt><dd>${esc(e.where||"-")}</dd>${e.how?`<dt>어떻게</dt><dd>${esc(e.how)}</dd>`:""}</dl>`:e.type==="시험"?`<dl class="how"><dt>시간</dt><dd>${fmt(e.date)} ${esc(e.time||"")}</dd><dt>장소</dt><dd>${esc(e.where||"-")}</dd>${e.how?`<dt>준비물</dt><dd>${esc(e.how)}</dd>`:""}</dl>`:(e.where||e.time)?`<dl class="how">${e.time?`<dt>시간</dt><dd>${esc(e.time)}</dd>`:""}${e.where?`<dt>${e.type==="온라인수업"?"어디서":"장소"}</dt><dd>${esc(e.where)}</dd>`:""}</dl>`:""}</div>`;
 }
 function day(){
   $("selTitle").textContent=fmt(sel)+(sel===todayKey?" · 오늘":"");
