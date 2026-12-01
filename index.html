@@ -259,8 +259,8 @@ async function load(){
   try{
     const[ev,no,su,te]=await Promise.all(["일정","공지","과목","팀"].map(tab));
     const fm=await tab("폼 입력").catch(()=>[]);
-    const fmEv=fm.filter(r=>r["종류"]!=="과대 공지").map(r=>({"날짜":r["날짜"],"시간":r["시간"],"과목":r["과목"]==="(과목 없음)"?"":r["과목"],"종류":r["종류"],"제목":r["제목"],"설명":r["설명"],"어디에":r["어디에 / 장소"],"어떻게":r["어떻게"]}));
-    const fmNo=fm.filter(r=>r["종류"]==="과대 공지").map(r=>({"날짜":r["날짜"],"내용":[r["제목"],r["설명"]].filter(Boolean).join(" ")}));
+    const fmEv=fm.map(r=>({"날짜":r["날짜"],"시간":r["시간"],"과목":r["과목"]==="(과목 없음)"?"":r["과목"],"종류":r["종류"]==="과대 공지"?"공지":r["종류"],"제목":r["제목"],"설명":r["설명"],"어디에":r["어디에 / 장소"],"어떻게":r["어떻게"]}));
+    const fmNo=fm.filter(r=>r["종류"]==="과대 공지").map(r=>({"날짜":r["타임스탬프"]||r["날짜"],"내용":[r["제목"],"("+fmt(nd(r["날짜"]))+(r["시간"]?" "+r["시간"]:"")+(r["어디에 / 장소"]?", "+r["어디에 / 장소"]:"")+")",r["설명"]].filter(Boolean).join(" ")}));
     SUBJECTS=su.filter(r=>r["과목"]).map((r,i)=>({name:r["과목"],prof:r["교수님"]||"",color:/^#[0-9a-f]{6}$/i.test(r["색깔"])?r["색깔"]:(PALETTE[r["색깔"]]||AUTO[i%AUTO.length]),
       links:[1,2,3].map(n=>({label:r[`링크${n} 이름`]||"링크",url:r[`링크${n} 주소`]})).filter(l=>/^https?:/.test(l.url||"")),
       teams:te.filter(t=>t["과목"]===r["과목"]).map(t=>[t["팀 이름"],t["멤버"],/^https?:/.test(t["팀 배치 사진 링크"]||"")?t["팀 배치 사진 링크"]:""])}));
