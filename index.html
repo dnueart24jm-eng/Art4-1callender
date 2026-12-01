@@ -253,16 +253,19 @@ const PALETTE={"파랑":"#2347d9","빨강":"#e5432b","노랑":"#c98a00","초록"
 const AUTO=Object.values(PALETTE);
 function csv(t){const rows=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==","){r.push(f);f=""}else if(c=="\n"){r.push(f);rows.push(r);r=[];f=""}else if(c!="\r")f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows}
 async function tab(name){const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(name)}`);if(!r.ok)throw Error(name);const rows=csv(await r.text());const h=rows.shift()||[];return rows.filter(x=>x.some(v=>v.trim())).map(x=>Object.fromEntries(h.map((k,i)=>[k.trim(),(x[i]||"").trim()])))}
-function nd(v){let m=String(v).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);if(m)return m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0");m=String(v).match(/(\d{1,2})\D+(\d{1,2})/);return m?Y+"-"+m[1].padStart(2,"0")+"-"+m[2].padStart(2,"0"):""}
+function nd(v){let m=String(v).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return m[3]+"-"+m[1].padStart(2,"0")+"-"+m[2].padStart(2,"0");m=String(v).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);if(m)return m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0");m=String(v).match(/(\d{1,2})\D+(\d{1,2})/);return m?Y+"-"+m[1].padStart(2,"0")+"-"+m[2].padStart(2,"0"):""}
 async function load(){
   if(!SHEET_ID){$("status").textContent="지금은 예시 데이터예요.";return}
   try{
     const[ev,no,su,te]=await Promise.all(["일정","공지","과목","팀"].map(tab));
+    const fm=await tab("폼 입력").catch(()=>[]);
+    const fmEv=fm.filter(r=>r["종류"]!=="과대 공지").map(r=>({"날짜":r["날짜"],"시간":r["시간"],"과목":r["과목"]==="(과목 없음)"?"":r["과목"],"종류":r["종류"],"제목":r["제목"],"설명":r["설명"],"어디에":r["어디에 / 장소"],"어떻게":r["어떻게"]}));
+    const fmNo=fm.filter(r=>r["종류"]==="과대 공지").map(r=>({"날짜":r["날짜"],"내용":[r["제목"],r["설명"]].filter(Boolean).join(" ")}));
     SUBJECTS=su.filter(r=>r["과목"]).map((r,i)=>({name:r["과목"],prof:r["교수님"]||"",color:/^#[0-9a-f]{6}$/i.test(r["색깔"])?r["색깔"]:(PALETTE[r["색깔"]]||AUTO[i%AUTO.length]),
       links:[1,2,3].map(n=>({label:r[`링크${n} 이름`]||"링크",url:r[`링크${n} 주소`]})).filter(l=>/^https?:/.test(l.url||"")),
       teams:te.filter(t=>t["과목"]===r["과목"]).map(t=>[t["팀 이름"],t["멤버"],/^https?:/.test(t["팀 배치 사진 링크"]||"")?t["팀 배치 사진 링크"]:""])}));
-    EVENTS=ev.map(r=>({date:nd(r["날짜"]),time:r["시간"],subject:r["과목"],type:r["종류"]||"기타",title:r["제목"],desc:r["설명"],where:r["어디에"],how:r["어떻게"]})).filter(e=>e.date&&e.title);
-    NOTICES=no.map(r=>({date:nd(r["날짜"]),text:r["내용"]})).filter(n=>n.date&&n.text);
+    EVENTS=ev.concat(fmEv).map(r=>({date:nd(r["날짜"]),time:r["시간"],subject:r["과목"],type:r["종류"]||"기타",title:r["제목"],desc:r["설명"],where:r["어디에"],how:r["어떻게"]})).filter(e=>e.date&&e.title);
+    NOTICES=no.concat(fmNo).map(r=>({date:nd(r["날짜"]),text:r["내용"]})).filter(n=>n.date&&n.text);
     $("status").textContent="";
   }catch(e){$("status").textContent="시트를 불러오지 못해서 예시 데이터를 보여주고 있어요. 시트 공유 설정을 확인해주세요."}
 }
